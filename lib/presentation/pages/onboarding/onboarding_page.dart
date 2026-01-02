@@ -1,16 +1,19 @@
-// lib/presentation/pages/onboarding/onboarding_page.dart
 import 'package:flutter/material.dart';
-import '../../../core/theme/app_colors.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class OnboardingPage extends StatefulWidget {
+import '../../../core/theme/app_colors.dart';
+import '../../viewmodels/providers.dart';
+import '../scaffold/main_scaffold.dart';
+
+class OnboardingPage extends ConsumerStatefulWidget {
   static const routeName = '/onboarding';
   const OnboardingPage({Key? key}) : super(key: key);
 
   @override
-  State<OnboardingPage> createState() => _OnboardingPageState();
+  ConsumerState<OnboardingPage> createState() => _OnboardingPageState();
 }
 
-class _OnboardingPageState extends State<OnboardingPage> {
+class _OnboardingPageState extends ConsumerState<OnboardingPage> {
   final PageController _pc = PageController();
   int _idx = 0;
 
@@ -18,24 +21,30 @@ class _OnboardingPageState extends State<OnboardingPage> {
     {
       'title': 'Create a Streak',
       'subtitle': 'Add daily habits like Gym, Reading, Saving.',
-      'icon': Icons.add_task,
+      'image': 'assets/images/onboarding1.png',
     },
     {
       'title': 'Grow your Streaks',
       'subtitle': 'Mark tasks daily and watch your streak grow.',
-      'icon': Icons.auto_graph,
+      'image': 'assets/images/onboarding2.png',
     },
     {
       'title': 'Earn Rewards',
       'subtitle': 'Collect badges, earn XP, level up.',
-      'icon': Icons.emoji_events,
+      'image': 'assets/images/onboarding3.png',
     },
   ];
 
   @override
+  void dispose() {
+    _pc.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: Colors.white,
       body: SafeArea(
         child: Column(
           children: [
@@ -51,22 +60,26 @@ class _OnboardingPageState extends State<OnboardingPage> {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(
-                          p['icon'] as IconData,
-                          size: 120,
-                          color: AppColors.neonBlue,
+                        Image.asset(
+                          p['image'] as String,
+                          height: 240,
+                          fit: BoxFit.contain,
                         ),
                         const SizedBox(height: 24),
                         Text(
                           p['title'] as String,
-                          style: Theme.of(context).textTheme.headlineSmall
-                              ?.copyWith(color: Colors.white),
+                          style: Theme.of(context)
+                              .textTheme
+                              .headlineSmall
+                              ?.copyWith(color: Colors.orange),
                         ),
                         const SizedBox(height: 12),
                         Text(
                           p['subtitle'] as String,
-                          style: Theme.of(context).textTheme.bodyMedium
-                              ?.copyWith(color: Colors.white70),
+                          style: Theme.of(context)
+                              .textTheme
+                              .bodyLarge
+                              ?.copyWith(color: Colors.orange),
                           textAlign: TextAlign.center,
                         ),
                       ],
@@ -75,6 +88,8 @@ class _OnboardingPageState extends State<OnboardingPage> {
                 },
               ),
             ),
+
+            /// DOT INDICATOR
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: List.generate(
@@ -85,30 +100,46 @@ class _OnboardingPageState extends State<OnboardingPage> {
                   width: _idx == i ? 22 : 8,
                   height: 8,
                   decoration: BoxDecoration(
-                    color: _idx == i ? AppColors.neonPink : Colors.white24,
+                    color: _idx == i ? Colors.yellow : Colors.grey,
                     borderRadius: BorderRadius.circular(8),
                   ),
                 ),
               ),
             ),
+
+            /// CTA BUTTON
             Padding(
-              padding: const EdgeInsets.all(24.0),
+              padding: const EdgeInsets.all(24),
               child: ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.neonGreen,
+                  backgroundColor: Colors.orange,
                   minimumSize: const Size.fromHeight(48),
                 ),
-                onPressed: () {
+                onPressed: () async {
                   if (_idx < pages.length - 1) {
                     _pc.nextPage(
                       duration: const Duration(milliseconds: 400),
                       curve: Curves.ease,
                     );
                   } else {
-                    Navigator.of(context).pushReplacementNamed('/home');
+                    /// SAVE ONBOARDING COMPLETED
+                    await ref
+                        .read(localDatasourceProvider)
+                        .setHasOnboarded(true);
+
+                    /// GO TO MAIN APP SHELL
+                    Navigator.of(context).pushReplacementNamed(
+                      MainScaffold.routeName,
+                    );
                   }
                 },
-                child: Text(_idx < pages.length - 1 ? 'Next' : 'Get Started'),
+                child: Text(
+                  _idx < pages.length - 1 ? 'Next' : 'Get Started',
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
               ),
             ),
           ],

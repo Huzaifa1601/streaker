@@ -1,15 +1,13 @@
-// lib/presentation/viewmodels/providers.dart
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/datasources/local_datasource.dart';
 import '../../data/repositories/streak_repository_impl.dart';
 import '../../domain/repositories/streak_repository.dart';
 import 'streak_viewmodel.dart';
 import 'user_viewmodel.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'leaderboard_viewmodel.dart';
 
 final localDatasourceProvider = Provider<LocalDatasource>((ref) {
-  final ds = LocalDatasource();
-  return ds;
+  return LocalDatasource();
 });
 
 final streakRepositoryProvider = Provider<StreakRepository>((ref) {
@@ -23,9 +21,14 @@ final streakViewModelProvider =
   return StreakViewModel(repo);
 });
 
-final userViewModelProvider = StateNotifierProvider<UserViewModel, UserState>((
-  ref,
-) {
+final userViewModelProvider =
+    StateNotifierProvider<UserViewModel, UserState>((ref) {
   final repo = ref.watch(streakRepositoryProvider);
   return UserViewModel(repo);
+});
+
+final leaderboardViewModelProvider =
+    StateNotifierProvider<LeaderboardViewModel, LeaderboardState>((ref) {
+  final repo = ref.watch(streakRepositoryProvider);
+  return LeaderboardViewModel(repo);
 });

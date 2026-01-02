@@ -72,7 +72,7 @@ class _AnimatedXpBarState extends State<AnimatedXpBar>
         return Container(
           height: 18,
           decoration: BoxDecoration(
-            color: Colors.white10,
+            color: Colors.orange,
             borderRadius: BorderRadius.circular(12),
           ),
           child: Stack(

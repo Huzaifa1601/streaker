@@ -1,6 +1,6 @@
-// lib/presentation/pages/rewards/rewards_page.dart
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../viewmodels/providers.dart';
 
 class RewardsPage extends ConsumerWidget {
@@ -15,7 +15,10 @@ class RewardsPage extends ConsumerWidget {
     final badges = user?.badges ?? [];
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Rewards & Badges')),
+      appBar: AppBar(
+        title: const Text('Rewards & Badges'),
+        centerTitle: true,
+      ),
       body: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -27,22 +30,37 @@ class RewardsPage extends ConsumerWidget {
             const SizedBox(height: 12),
             const Divider(),
             const SizedBox(height: 12),
-            Text('Badges', style: Theme.of(context).textTheme.titleSmall),
+            Text(
+              'Badges',
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
             const SizedBox(height: 8),
             Expanded(
               child: badges.isEmpty
                   ? const Center(child: Text('No badges earned yet'))
                   : GridView.count(
                       crossAxisCount: 3,
+                      crossAxisSpacing: 12,
+                      mainAxisSpacing: 12,
                       children: badges
                           .map(
                             (b) => Card(
+                              elevation: 2,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
                               child: Column(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  Icon(Icons.emoji_events),
+                                  const Icon(
+                                    Icons.emoji_events,
+                                    size: 32,
+                                  ),
                                   const SizedBox(height: 6),
-                                  Text(b.title),
+                                  Text(
+                                    b.title,
+                                    textAlign: TextAlign.center,
+                                  ),
                                 ],
                               ),
                             ),

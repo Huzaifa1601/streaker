@@ -1,31 +1,67 @@
-// lib/presentation/viewmodels/user_viewmodel.dart
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../domain/entities/user.dart';
-import '../../domain/repositories/streak_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../domain/entities/user.dart';
+import '../../domain/repositories/streak_repository.dart';
+
+/// -------------------------------
+/// STATE
+/// -------------------------------
 class UserState {
   final User? user;
   final bool loading;
   final String? error;
-  UserState({this.user, this.loading = false, this.error});
+
+  const UserState({
+    this.user,
+    this.loading = false,
+    this.error,
+  });
+
+  UserState copyWith({
+    User? user,
+    bool? loading,
+    String? error,
+  }) {
+    return UserState(
+      user: user ?? this.user,
+      loading: loading ?? this.loading,
+      error: error,
+    );
+  }
 }
 
+/// -------------------------------
+/// VIEWMODEL
+/// -------------------------------
 class UserViewModel extends StateNotifier<UserState> {
   final StreakRepository repository;
-  UserViewModel(this.repository) : super(UserState()) {
-    load();
-  }
 
+  UserViewModel(this.repository) : super(const UserState());
+
+  /// Load user ONCE (safe with IndexedStack)
   Future<void> load() async {
-    state = UserState(loading: true, user: state.user);
+    if (state.loading || state.user != null) return;
+
+    state = state.copyWith(loading: true, error: null);
+
     try {
-      final u = await repository.getUser();
-      state = UserState(loading: false, user: u);
+      final user = await repository.fetchUser();
+
+      state = state.copyWith(
+        loading: false,
+        user: user,
+      );
     } catch (e) {
-      state = UserState(loading: false, user: null, error: e.toString());
+      state = state.copyWith(
+        loading: false,
+        error: e.toString(),
+      );
     }
   }
 
-  Future<void> refresh() => load();
+  /// Force refresh (optional)
+  Future<void> refresh() async {
+    state = state.copyWith(user: null);
+    await load();
+  }
 }
